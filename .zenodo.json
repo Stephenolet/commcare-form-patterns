@@ -1,0 +1,21 @@
+{
+  "upload_type": "software",
+  "title": "CommCare Form Pattern Library",
+  "creators": [
+    {
+      "name": "Olet, Stephen Charles",
+      "affiliation": "International Rescue Committee, Uganda",
+      "orcid": "0009-0003-1703-4522"
+    }
+  ],
+  "description": "Four generic XForms showing consent gating and skip logic, enumerator details from the user profile, calculated and checked fields, and a longitudinal case follow-up with a case update block, plus a static checker for missing paths, binds and invalid choice comparisons. The forms pass ODK Validate.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "keywords": [
+    "CommCare",
+    "XForms",
+    "ODK",
+    "mobile data collection",
+    "form design"
+  ]
+}
