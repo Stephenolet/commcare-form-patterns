@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:orx="http://openrosa.org/jr/xforms" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <h:head>
+    <h:title>Enumerator from user profile</h:title>
+    <model>
+      <instance>
+        <data xmlns:jrm="http://dev.commcarehq.org/jr/xforms" xmlns="http://openrosa.org/formdesigner/DEMO-ENUMERATOR" uiVersion="1" version="1" name="Enumerator from user profile">
+          <enumerator_username/>
+          <enumerator_name/>
+          <enumerator_site/>
+          <enumerator_display/>
+          <visit_date/>
+          <orx:meta xmlns:cc="http://commcarehq.org/xforms">
+            <orx:deviceID/>
+            <orx:timeStart/>
+            <orx:timeEnd/>
+            <orx:username/>
+            <orx:userID/>
+            <orx:instanceID/>
+            <cc:appVersion/>
+          </orx:meta>
+        </data>
+      </instance>
+      <instance src="jr://instance/session" id="commcaresession"/>
+      <bind nodeset="/data/enumerator_username" type="xsd:string" calculate="instance('commcaresession')/session/context/username"/>
+      <bind nodeset="/data/enumerator_name" type="xsd:string" calculate="if(instance('commcaresession')/session/user/data/full_name != '', instance('commcaresession')/session/user/data/full_name, /data/enumerator_username)"/>
+      <bind nodeset="/data/enumerator_site" type="xsd:string" calculate="instance('commcaresession')/session/user/data/site"/>
+      <bind nodeset="/data/enumerator_display" type="xsd:string" readonly="true()"/>
+      <bind nodeset="/data/visit_date" type="xsd:date" required="true()" constraint=". &lt;= today()" jr:constraintMsg="The visit date cannot be in the future"/>
+      <bind nodeset="/data/meta/deviceID" type="xsd:string" jr:preload="property" jr:preloadParams="deviceid"/>
+      <bind nodeset="/data/meta/timeStart" type="xsd:dateTime" jr:preload="timestamp" jr:preloadParams="start"/>
+      <bind nodeset="/data/meta/timeEnd" type="xsd:dateTime" jr:preload="timestamp" jr:preloadParams="end"/>
+      <bind nodeset="/data/meta/username" type="xsd:string" jr:preload="meta" jr:preloadParams="UserName"/>
+      <bind nodeset="/data/meta/userID" type="xsd:string" jr:preload="meta" jr:preloadParams="UserID"/>
+      <bind nodeset="/data/meta/instanceID" type="xsd:string" jr:preload="uid" jr:preloadParams="general"/>
+      <bind nodeset="/data/meta/appVersion" type="xsd:string" jr:preload="context" jr:preloadParams="appversion"/>
+    </model>
+  </h:head>
+  <h:body>
+    <trigger ref="/data/enumerator_display"><label>Enumerator: <output value="/data/enumerator_name"/> (<output value="/data/enumerator_site"/>)</label></trigger>
+    <input ref="/data/visit_date"><label>Visit date</label></input>
+  </h:body>
+</h:html>

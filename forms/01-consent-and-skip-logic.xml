@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:orx="http://openrosa.org/jr/xforms" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <h:head>
+    <h:title>Consent and skip logic</h:title>
+    <model>
+      <instance>
+        <data xmlns:jrm="http://dev.commcarehq.org/jr/xforms" xmlns="http://openrosa.org/formdesigner/DEMO-CONSENT-SKIP" uiVersion="1" version="1" name="Consent and skip logic">
+          <consent/>
+          <consent_note/>
+          <respondent_sex/>
+          <received_support/>
+          <support_types/>
+          <support_other/>
+          <satisfied/>
+          <end_note/>
+          <orx:meta xmlns:cc="http://commcarehq.org/xforms">
+            <orx:deviceID/>
+            <orx:timeStart/>
+            <orx:timeEnd/>
+            <orx:username/>
+            <orx:userID/>
+            <orx:instanceID/>
+            <cc:appVersion/>
+          </orx:meta>
+        </data>
+      </instance>
+
+      <bind nodeset="/data/consent" type="xsd:string" required="true()"/>
+      <bind nodeset="/data/consent_note" readonly="true()" type="xsd:string" relevant="/data/consent = 'no'"/>
+      <bind nodeset="/data/respondent_sex" type="xsd:string" required="true()" relevant="/data/consent = 'yes'"/>
+      <bind nodeset="/data/received_support" type="xsd:string" required="true()" relevant="/data/consent = 'yes'"/>
+      <bind nodeset="/data/support_types" type="xsd:string" required="true()" relevant="/data/consent = 'yes' and /data/received_support = 'yes'"/>
+      <bind nodeset="/data/support_other" type="xsd:string" required="true()" relevant="/data/consent = 'yes' and selected(/data/support_types, 'other')"/>
+      <bind nodeset="/data/satisfied" type="xsd:string" relevant="/data/consent = 'yes' and /data/received_support = 'yes'"/>
+      <bind nodeset="/data/end_note" readonly="true()" type="xsd:string"/>
+      <bind nodeset="/data/meta/deviceID" type="xsd:string" jr:preload="property" jr:preloadParams="deviceid"/>
+      <bind nodeset="/data/meta/timeStart" type="xsd:dateTime" jr:preload="timestamp" jr:preloadParams="start"/>
+      <bind nodeset="/data/meta/timeEnd" type="xsd:dateTime" jr:preload="timestamp" jr:preloadParams="end"/>
+      <bind nodeset="/data/meta/username" type="xsd:string" jr:preload="meta" jr:preloadParams="UserName"/>
+      <bind nodeset="/data/meta/userID" type="xsd:string" jr:preload="meta" jr:preloadParams="UserID"/>
+      <bind nodeset="/data/meta/instanceID" type="xsd:string" jr:preload="uid" jr:preloadParams="general"/>
+      <bind nodeset="/data/meta/appVersion" type="xsd:string" jr:preload="context" jr:preloadParams="appversion"/>
+    </model>
+  </h:head>
+  <h:body>
+    <select1 ref="/data/consent">
+      <label>Do you agree to take part in this short interview?</label>
+      <item><label>Yes</label><value>yes</value></item>
+      <item><label>No</label><value>no</value></item>
+    </select1>
+    <trigger ref="/data/consent_note"><label>Thank the person and end the interview. Nothing else is recorded.</label></trigger>
+    <select1 ref="/data/respondent_sex">
+      <label>Sex of respondent</label>
+      <item><label>Female</label><value>female</value></item>
+      <item><label>Male</label><value>male</value></item>
+    </select1>
+    <select1 ref="/data/received_support">
+      <label>Did your household receive support this month?</label>
+      <item><label>Yes</label><value>yes</value></item>
+      <item><label>No</label><value>no</value></item>
+    </select1>
+    <select ref="/data/support_types">
+      <label>Which support? (select all that apply)</label>
+      <item><label>Cash</label><value>cash</value></item>
+      <item><label>Shelter materials</label><value>shelter</value></item>
+      <item><label>Household items</label><value>nfi</value></item>
+      <item><label>Other</label><value>other</value></item>
+    </select>
+    <input ref="/data/support_other"><label>Other support, please describe</label></input>
+    <select1 ref="/data/satisfied">
+      <label>Were you satisfied with the support?</label>
+      <item><label>Yes</label><value>yes</value></item>
+      <item><label>Partly</label><value>partly</value></item>
+      <item><label>No</label><value>no</value></item>
+    </select1>
+    <trigger ref="/data/end_note"><label>End of form. Thank the respondent.</label></trigger>
+  </h:body>
+</h:html>

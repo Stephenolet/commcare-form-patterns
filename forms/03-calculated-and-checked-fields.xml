@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:orx="http://openrosa.org/jr/xforms" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <h:head>
+    <h:title>Calculated and checked fields</h:title>
+    <model>
+      <instance>
+        <data xmlns:jrm="http://dev.commcarehq.org/jr/xforms" xmlns="http://openrosa.org/formdesigner/DEMO-CALCULATED" uiVersion="1" version="1" name="Calculated and checked fields">
+          <report_date/>
+          <week_of_month/>
+          <report_month/>
+          <report_year/>
+          <period_label/>
+          <period_display/>
+          <reached>
+            <women/>
+            <girls/>
+            <men/>
+            <boys/>
+            <total/>
+            <total_display/>
+          </reached>
+          <with_disability/>
+          <referred/>
+          <orx:meta xmlns:cc="http://commcarehq.org/xforms">
+            <orx:deviceID/>
+            <orx:timeStart/>
+            <orx:timeEnd/>
+            <orx:username/>
+            <orx:userID/>
+            <orx:instanceID/>
+            <cc:appVersion/>
+          </orx:meta>
+        </data>
+      </instance>
+
+      <bind nodeset="/data/report_date" type="xsd:date" required="true()" constraint=". &lt;= today()" jr:constraintMsg="The report date cannot be in the future"/>
+      <bind nodeset="/data/week_of_month" type="xsd:int" calculate="int((int(format-date(/data/report_date, '%e')) - 1) div 7) + 1"/>
+      <bind nodeset="/data/report_month" type="xsd:string" calculate="format-date(/data/report_date, '%Y-%m')"/>
+      <bind nodeset="/data/report_year" type="xsd:int" calculate="int(format-date(/data/report_date, '%Y'))"/>
+      <bind nodeset="/data/period_label" type="xsd:string" calculate="concat('Week ', /data/week_of_month, ' of ', /data/report_month)"/>
+      <bind nodeset="/data/period_display" type="xsd:string" readonly="true()" relevant="/data/report_date != ''"/>
+      <bind nodeset="/data/reached/women" type="xsd:int" required="true()" constraint=". &gt;= 0" jr:constraintMsg="Enter zero or more"/>
+      <bind nodeset="/data/reached/girls" type="xsd:int" required="true()" constraint=". &gt;= 0" jr:constraintMsg="Enter zero or more"/>
+      <bind nodeset="/data/reached/men" type="xsd:int" required="true()" constraint=". &gt;= 0" jr:constraintMsg="Enter zero or more"/>
+      <bind nodeset="/data/reached/boys" type="xsd:int" required="true()" constraint=". &gt;= 0" jr:constraintMsg="Enter zero or more"/>
+      <bind nodeset="/data/reached/total" type="xsd:int" calculate="coalesce(/data/reached/women, 0) + coalesce(/data/reached/girls, 0) + coalesce(/data/reached/men, 0) + coalesce(/data/reached/boys, 0)"/>
+      <bind nodeset="/data/reached/total_display" type="xsd:string" readonly="true()"/>
+      <bind nodeset="/data/with_disability" type="xsd:int" required="true()" constraint=". &gt;= 0 and . &lt;= /data/reached/total" jr:constraintMsg="Cannot be more than the total reached"/>
+      <bind nodeset="/data/referred" type="xsd:int" required="true()" constraint=". &gt;= 0 and . &lt;= /data/reached/total" jr:constraintMsg="Cannot be more than the total reached"/>
+      <bind nodeset="/data/meta/deviceID" type="xsd:string" jr:preload="property" jr:preloadParams="deviceid"/>
+      <bind nodeset="/data/meta/timeStart" type="xsd:dateTime" jr:preload="timestamp" jr:preloadParams="start"/>
+      <bind nodeset="/data/meta/timeEnd" type="xsd:dateTime" jr:preload="timestamp" jr:preloadParams="end"/>
+      <bind nodeset="/data/meta/username" type="xsd:string" jr:preload="meta" jr:preloadParams="UserName"/>
+      <bind nodeset="/data/meta/userID" type="xsd:string" jr:preload="meta" jr:preloadParams="UserID"/>
+      <bind nodeset="/data/meta/instanceID" type="xsd:string" jr:preload="uid" jr:preloadParams="general"/>
+      <bind nodeset="/data/meta/appVersion" type="xsd:string" jr:preload="context" jr:preloadParams="appversion"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/report_date"><label>Report date</label></input>
+    <trigger ref="/data/period_display"><label>Reporting period: <output value="/data/period_label"/></label></trigger>
+    <group ref="/data/reached" appearance="field-list">
+      <label>People reached this week</label>
+      <input ref="/data/reached/women"><label>Women (18 and over)</label></input>
+      <input ref="/data/reached/girls"><label>Girls (under 18)</label></input>
+      <input ref="/data/reached/men"><label>Men (18 and over)</label></input>
+      <input ref="/data/reached/boys"><label>Boys (under 18)</label></input>
+      <trigger ref="/data/reached/total_display"><label>Total reached: <output value="/data/reached/total"/></label></trigger>
+    </group>
+    <input ref="/data/with_disability"><label>Of these, people with a disability</label></input>
+    <input ref="/data/referred"><label>Of these, people referred to another service</label></input>
+  </h:body>
+</h:html>

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:orx="http://openrosa.org/jr/xforms" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <h:head>
+    <h:title>Case follow-up</h:title>
+    <model>
+      <instance>
+        <data xmlns:jrm="http://dev.commcarehq.org/jr/xforms" xmlns="http://openrosa.org/formdesigner/DEMO-CASE-FOLLOWUP" uiVersion="1" version="1" name="Case follow-up">
+          <household_name/>
+          <previous_visits/>
+          <previous_amount/>
+          <case_summary/>
+          <still_at_address/>
+          <received_cash/>
+          <amount_received/>
+          <amount_differs_note/>
+          <needs_follow_up/>
+          <visit_number/>
+          <case xmlns="http://commcarehq.org/case/transaction/v2" case_id="" date_modified="" user_id="">
+            <update>
+              <last_visit_date/>
+              <visit_count/>
+              <last_amount_received/>
+              <follow_up_needed/>
+            </update>
+          </case>
+          <orx:meta xmlns:cc="http://commcarehq.org/xforms">
+            <orx:deviceID/>
+            <orx:timeStart/>
+            <orx:timeEnd/>
+            <orx:username/>
+            <orx:userID/>
+            <orx:instanceID/>
+            <cc:appVersion/>
+          </orx:meta>
+        </data>
+      </instance>
+      <instance src="jr://instance/session" id="commcaresession"/>
+      <instance src="jr://instance/casedb" id="casedb"/>
+      <bind nodeset="/data/household_name" type="xsd:string" calculate="instance('casedb')/casedb/case[@case_id = instance('commcaresession')/session/data/case_id]/case_name"/>
+      <bind nodeset="/data/previous_visits" type="xsd:int" calculate="coalesce(instance('casedb')/casedb/case[@case_id = instance('commcaresession')/session/data/case_id]/visit_count, 0)"/>
+      <bind nodeset="/data/previous_amount" type="xsd:string" calculate="instance('casedb')/casedb/case[@case_id = instance('commcaresession')/session/data/case_id]/last_amount_received"/>
+      <bind nodeset="/data/case_summary" type="xsd:string" readonly="true()"/>
+      <bind nodeset="/data/still_at_address" type="xsd:string" required="true()"/>
+      <bind nodeset="/data/received_cash" type="xsd:string" required="true()" relevant="/data/still_at_address = 'yes'"/>
+      <bind nodeset="/data/amount_received" type="xsd:int" required="true()" relevant="/data/received_cash = 'yes'" constraint=". &gt; 0" jr:constraintMsg="Enter the amount received"/>
+      <bind nodeset="/data/amount_differs_note" readonly="true()" type="xsd:string" relevant="/data/received_cash = 'yes' and /data/previous_amount != '' and /data/amount_received != /data/previous_amount"/>
+      <bind nodeset="/data/needs_follow_up" type="xsd:string" calculate="if(/data/still_at_address = 'no' or /data/received_cash = 'no', 'yes', 'no')"/>
+      <bind nodeset="/data/visit_number" type="xsd:int" calculate="/data/previous_visits + 1"/>
+      <bind nodeset="/data/case/@case_id" calculate="instance('commcaresession')/session/data/case_id"/>
+      <bind nodeset="/data/case/@date_modified" type="xsd:dateTime" calculate="/data/meta/timeEnd"/>
+      <bind nodeset="/data/case/@user_id" calculate="/data/meta/userID"/>
+      <bind nodeset="/data/case/update/last_visit_date" calculate="today()"/>
+      <bind nodeset="/data/case/update/visit_count" calculate="/data/visit_number"/>
+      <bind nodeset="/data/case/update/last_amount_received" calculate="if(/data/received_cash = 'yes', /data/amount_received, /data/previous_amount)"/>
+      <bind nodeset="/data/case/update/follow_up_needed" calculate="/data/needs_follow_up"/>
+      <bind nodeset="/data/meta/deviceID" type="xsd:string" jr:preload="property" jr:preloadParams="deviceid"/>
+      <bind nodeset="/data/meta/timeStart" type="xsd:dateTime" jr:preload="timestamp" jr:preloadParams="start"/>
+      <bind nodeset="/data/meta/timeEnd" type="xsd:dateTime" jr:preload="timestamp" jr:preloadParams="end"/>
+      <bind nodeset="/data/meta/username" type="xsd:string" jr:preload="meta" jr:preloadParams="UserName"/>
+      <bind nodeset="/data/meta/userID" type="xsd:string" jr:preload="meta" jr:preloadParams="UserID"/>
+      <bind nodeset="/data/meta/instanceID" type="xsd:string" jr:preload="uid" jr:preloadParams="general"/>
+      <bind nodeset="/data/meta/appVersion" type="xsd:string" jr:preload="context" jr:preloadParams="appversion"/>
+    </model>
+  </h:head>
+  <h:body>
+    <trigger ref="/data/case_summary"><label>Household: <output value="/data/household_name"/>. Previous visits: <output value="/data/previous_visits"/>.</label></trigger>
+    <select1 ref="/data/still_at_address">
+      <label>Is the household still at the registered address?</label>
+      <item><label>Yes</label><value>yes</value></item>
+      <item><label>No</label><value>no</value></item>
+    </select1>
+    <select1 ref="/data/received_cash">
+      <label>Did the household receive the cash transfer since the last visit?</label>
+      <item><label>Yes</label><value>yes</value></item>
+      <item><label>No</label><value>no</value></item>
+    </select1>
+    <input ref="/data/amount_received"><label>Amount received</label></input>
+    <trigger ref="/data/amount_differs_note"><label>The amount differs from the last visit (<output value="/data/previous_amount"/>). Check it with the respondent.</label></trigger>
+  </h:body>
+</h:html>
